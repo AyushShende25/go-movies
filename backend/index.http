@@ -1,0 +1,91 @@
+@baseUrl = http://localhost:8000
+@movieId = 1
+
+### Get all movies
+GET {{baseUrl}}/v1/movies
+Accept: application/json
+
+### Create a new movie (Valid - 201 Created)
+# @name createMovie
+POST {{baseUrl}}/v1/movies
+Content-Type: application/json
+
+{
+    "title": "Inception",
+    "release_date": "2010-07-16T00:00:00Z",
+    "runtime": 148,
+    "mpaa_rating": "PG-13",
+    "description": "A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.",
+    "image": "https://example.com/inception.jpg"
+}
+
+### Create a movie - Validation Error (422 Unprocessable Entity)
+POST {{baseUrl}}/v1/movies
+Content-Type: application/json
+
+{
+    "title": "",
+    "release_date": "2099-01-01T00:00:00Z",
+    "runtime": -10,
+    "mpaa_rating": "INVALID",
+    "description": "Testing validation rules",
+    "image": ""
+}
+
+### Create a movie - Unknown Field / Bad Request (400 Bad Request)
+POST {{baseUrl}}/v1/movies
+Content-Type: application/json
+
+{
+    "title": "Interstellar",
+    "release_date": "2014-11-07T00:00:00Z",
+    "runtime": 169,
+    "mpaa_rating": "PG-13",
+    "unknown_field": "should fail DisallowUnknownFields"
+}
+
+### Get a single movie by ID
+GET {{baseUrl}}/v1/movies/{{movieId}}
+Accept: application/json
+
+### Get a non-existent movie (404 Not Found)
+GET {{baseUrl}}/v1/movies/999999
+Accept: application/json
+
+### Get a movie with invalid ID format (404 Not Found)
+GET {{baseUrl}}/v1/movies/abc
+Accept: application/json
+
+### Update a movie by ID (200 OK)
+PUT {{baseUrl}}/v1/movies/{{movieId}}
+Content-Type: application/json
+
+{
+    "title": "Inception (Director's Cut)",
+    "release_date": "2010-07-16T00:00:00Z",
+    "runtime": 155,
+    "mpaa_rating": "PG-13",
+    "description": "Updated description for Inception.",
+    "image": "https://example.com/inception-updated.jpg"
+}
+
+### Update a non-existent movie (404 Not Found)
+PUT {{baseUrl}}/v1/movies/999999
+Content-Type: application/json
+
+{
+    "title": "Ghost Movie",
+    "release_date": "2020-01-01T00:00:00Z",
+    "runtime": 120,
+    "mpaa_rating": "PG",
+    "description": "Does not exist",
+    "image": ""
+}
+
+### Delete a movie by ID (200 OK)
+DELETE {{baseUrl}}/v1/movies/{{movieId}}
+Accept: application/json
+
+### Delete a non-existent movie (404 Not Found)
+DELETE {{baseUrl}}/v1/movies/999999
+Accept: application/json
