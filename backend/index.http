@@ -82,6 +82,15 @@ Content-Type: application/json
     "image": ""
 }
 
+### Partially update a movie (200 OK)
+PATCH {{baseUrl}}/v1/movies/{{movieId}}
+Content-Type: application/json
+
+{
+    "runtime": 155,
+    "description": "Updated only the runtime and description."
+}
+
 ### Delete a movie by ID (200 OK)
 DELETE {{baseUrl}}/v1/movies/{{movieId}}
 Accept: application/json

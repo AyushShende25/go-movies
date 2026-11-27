@@ -30,6 +30,7 @@ const (
 	CodeInvalidCredentials Code = "INVALID_CREDENTIALS"
 	CodeTokenExpired       Code = "TOKEN_EXPIRED"
 	CodeRateLimitExceeded  Code = "RATE_LIMIT_EXCEEDED"
+	CodeConflict           Code = "CONFLICT"
 )
 
 type APIError struct {
@@ -92,4 +93,10 @@ func (eh *ErrorHandler) BadRequestErrorResponse(w http.ResponseWriter, r *http.R
 func (eh *ErrorHandler) FailedValidationErrorResponse(w http.ResponseWriter, r *http.Request, errors map[string]string) {
 	message := "one or more fields failed validation"
 	eh.ErrorResponse(w, r, http.StatusUnprocessableEntity, CodeValidationFailed, message, errors)
+}
+
+func (eh *ErrorHandler) EditConflictErrorResponse(w http.ResponseWriter, r *http.Request) {
+	message :=
+		"unable to update the record due to an edit conflict, please try again"
+	eh.ErrorResponse(w, r, http.StatusConflict, CodeConflict, message, nil)
 }

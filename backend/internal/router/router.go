@@ -16,7 +16,7 @@ func New(deps Dependencies) *http.ServeMux {
 	mux.HandleFunc("GET /v1/movies", deps.MovieHandler.GetAll)
 	mux.HandleFunc("POST /v1/movies", deps.MovieHandler.Save)
 	mux.HandleFunc("GET /v1/movies/{id}", deps.MovieHandler.Get)
-	mux.HandleFunc("PUT /v1/movies/{id}", deps.MovieHandler.Update)
+	mux.HandleFunc("PATCH /v1/movies/{id}", deps.MovieHandler.Update)
 	mux.HandleFunc("DELETE /v1/movies/{id}", deps.MovieHandler.Delete)
 
 	return mux

@@ -14,6 +14,7 @@ type MovieRepository struct {
 
 var (
 	ErrRecordNotFound = errors.New("record not found")
+	ErrEditConflict   = errors.New("edit conflict")
 )
 
 func NewMovieRepository(db *sql.DB) *MovieRepository {
@@ -129,46 +130,39 @@ func (r *MovieRepository) Insert(ctx context.Context, input *models.MovieInput) 
 	return &movie, nil
 }
 
-func (r *MovieRepository) Update(ctx context.Context, input *models.MovieInput, id int) (*models.Movie, error) {
-	if id < 1 {
-		return nil, ErrRecordNotFound
+func (r *MovieRepository) Update(ctx context.Context, movie *models.Movie) error {
+	if movie.ID < 1 {
+		return ErrRecordNotFound
 	}
 
 	query := `
 	UPDATE movies
-	SET title = $1, release_date = $2, runtime = $3, mpaa_rating = $4, description = $5, image = $6
-	WHERE id = $7
-	RETURNING id, title, release_date, runtime, mpaa_rating, description, image, created_at`
+	SET title = $1, release_date = $2, runtime = $3, mpaa_rating = $4, description = $5, image = $6 version = version + 1
+	WHERE id = $7 AND version = $8
+	RETURNING version`
 
 	args := []any{
-		input.Title,
-		input.ReleaseDate,
-		input.RunTime,
-		input.MPAARating,
-		input.Description,
-		input.Image,
-		id,
+		movie.Title,
+		movie.ReleaseDate,
+		movie.RunTime,
+		movie.MPAARating,
+		movie.Description,
+		movie.Image,
+		movie.ID,
+		movie.Version,
 	}
 
-	var movie models.Movie
 	err := r.db.QueryRowContext(ctx, query, args...).Scan(
-		&movie.ID,
-		&movie.Title,
-		&movie.ReleaseDate,
-		&movie.RunTime,
-		&movie.MPAARating,
-		&movie.Description,
-		&movie.Image,
-		&movie.CreatedAt,
+		&movie.Version,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrRecordNotFound
+			return ErrEditConflict
 		}
-		return nil, err
+		return err
 	}
 
-	return &movie, nil
+	return nil
 }
 
 func (r *MovieRepository) Delete(ctx context.Context, id int) error {

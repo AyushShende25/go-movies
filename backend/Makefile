@@ -1,8 +1,16 @@
+# ==================================================================================== #
+# HELPERS
+# ==================================================================================== #
+
 ## help: print this help message
 .PHONY: help
 help:
 	@echo 'Usage:'
 	@sed -n 's/^##//p' ${MAKEFILE_LIST} | column -t -s ':' | sed -e 's/^/ /'
+
+# ==================================================================================== #
+# DEVELOPMENT
+# ==================================================================================== #
 
 ## dev: run the api with live-reload (air)
 .PHONY: dev
@@ -19,6 +27,10 @@ run/api:
 build:
 	go build -o ./bin/api ./cmd/api
 	go build -o ./bin/migrate ./cmd/migrate
+
+# ==================================================================================== #
+# DATABASE MIGRATIONS
+# ==================================================================================== #
 
 ## db/migrations/new name=$1: create a new database migration
 .PHONY: db/migrations/new
@@ -38,3 +50,30 @@ db/migrations/up:
 db/migrations/down:
 	@echo 'Rolling back last migration...'
 	go run ./cmd/migrate down 1
+
+# ==================================================================================== #
+# QUALITY CONTROL
+# ==================================================================================== #
+
+## tidy: tidy module dependencies and format all .go files
+.PHONY: tidy
+tidy:
+	@echo 'Tidying module dependencies...'
+	go mod tidy
+# 	@echo 'Verifying and vendoring module dependencies...
+# 	go mod verify
+# 	go mod vendor
+	@echo 'Formatting .go files...'
+	go fmt ./...
+
+## audit: run quality control checks
+.PHONY: audit
+audit:
+	@echo 'Checking module dependencies...'
+	go mod tidy -diff
+	go mod verify
+	@echo 'Vetting code...'
+	go vet ./...
+	go tool staticcheck ./...
+	@echo 'Running tests...'
+	go test -race -vet=off ./...
